@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>COMP1818 Seven Weeks</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: lab-notebook page on faint graph paper; one reading column, sticky week tabs, highlighter-marked terms. */
+:root{
+  --paper:#eef1f4; --card:#ffffff; --ink:#18212c; --muted:#56657a; --line:#d3dbe3;
+  --grid:rgba(39,71,212,.055); --accent:#2747d4; --accent-ink:#ffffff; --accent-soft:#e4e9fb;
+  --hl:rgba(255,222,77,.62); --warm:#d4542a; --good:#1d8657; --tipbg:#18212c; --tipfg:#f2f5f8; --tipmuted:#b9c4d0;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#10151b; --card:#171e26; --ink:#e3e9ef; --muted:#97a5b5; --line:#2a3541;
+  --grid:rgba(142,164,255,.05); --accent:#8ea4ff; --accent-ink:#0e1320; --accent-soft:#1e2847;
+  --hl:rgba(255,214,64,.24); --warm:#ff8b5e; --good:#4cc38a; --tipbg:#e9eef3; --tipfg:#121820; --tipmuted:#4b5868; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#10151b; --card:#171e26; --ink:#e3e9ef; --muted:#97a5b5; --line:#2a3541;
+  --grid:rgba(142,164,255,.05); --accent:#8ea4ff; --accent-ink:#0e1320; --accent-soft:#1e2847;
+  --hl:rgba(255,214,64,.24); --warm:#ff8b5e; --good:#4cc38a; --tipbg:#e9eef3; --tipfg:#121820; --tipmuted:#4b5868; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{
+  background:var(--paper); color:var(--ink); font:16px/1.6 var(--f-body);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;
+  padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px)); padding-block:0 48px;
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.wrap{max-width:820px;margin:0 auto}
+a{color:var(--accent)}
+:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+header.top{padding-block:28px 14px;display:grid;gap:6px}
+.eyebrow{font:600 12px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font:800 clamp(30px,6vw,46px)/1.05 var(--f-display);letter-spacing:-.02em;margin:0;text-wrap:balance}
+.lede{color:var(--muted);margin:0;max-width:62ch}
+.lede .t{color:var(--ink)}
+
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);padding-block:10px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs a{display:flex;align-items:baseline;gap:6px;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--card);padding:6px 10px;border-radius:8px;font-size:14px;line-height:1.2;position:relative}
+nav.tabs a b{font:700 13px/1 var(--f-mono)}
+nav.tabs a span{color:var(--muted)}
+nav.tabs a:hover{border-color:var(--accent)}
+nav.tabs a[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+nav.tabs a[aria-current="page"] span{color:var(--accent-ink);opacity:.85}
+nav.tabs a.done::after{content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--good);border:2px solid var(--paper)}
+@media (max-width:620px){ nav.tabs a span{display:none} }
+
+main{padding-block:26px 0;display:grid;gap:26px}
+
+/* overview */
+.toc{display:grid;gap:10px}
+.toc a{display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:start;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.toc a:hover{border-color:var(--accent)}
+.toc .num{font:800 30px/1 var(--f-display);color:var(--accent)}
+.toc h3{margin:0 0 2px;font:700 18px/1.25 var(--f-display)}
+.toc p{margin:0;color:var(--muted);font-size:15px}
+.toc .tick{font:600 12px var(--f-mono);color:var(--good);white-space:nowrap}
+.toc > a > div{min-width:0}
+.how{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin:0}
+
+.tag{display:inline-block;font:600 11px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;border:1px solid currentColor;border-radius:999px;padding:3px 7px;color:var(--warm);vertical-align:middle;margin-left:6px}
+
+/* week */
+.wk-head{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:end}
+.wk-num{font:800 clamp(64px,13vw,104px)/.8 var(--f-display);color:var(--accent);letter-spacing:-.04em}
+.wk-head h2{font:800 clamp(26px,4.6vw,36px)/1.1 var(--f-display);margin:4px 0 0;letter-spacing:-.015em;text-wrap:balance}
+.gist{font-size:clamp(18px,2.6vw,21px);line-height:1.5;margin:0;padding:16px 18px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:4px 12px 12px 4px}
+.gist small{display:block;font:600 11px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+section h3{font:700 13px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+ul.points{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:p}
+ul.points li{position:relative;padding-left:30px;max-width:70ch}
+ul.points li::before{counter-increment:p;content:counter(p);position:absolute;left:0;top:3px;width:20px;height:20px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:700 11px/20px var(--f-mono);text-align:center}
+code{font:14px var(--f-mono);background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+.formula{font:500 clamp(13px,2.2vw,16px)/1.5 var(--f-mono);background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;white-space:nowrap}
+.formula + p{margin:8px 0 0;color:var(--muted);font-size:15px}
+.picture{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;background:var(--accent-soft);border-radius:12px;padding:16px 18px}
+.picture svg{width:30px;height:30px;color:var(--accent)}
+.picture p{margin:0}
+.picture b{font-family:var(--f-display)}
+.cmp{overflow-x:auto}
+.cmp table{border-collapse:collapse;width:100%;min-width:440px;font-size:15px;background:var(--card);border-radius:10px;overflow:hidden}
+.cmp th,.cmp td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+.cmp thead th{font:700 13px var(--f-mono);color:var(--muted)}
+.cmp tbody th{font-weight:700}
+
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 16px}
+details + details{margin-top:8px}
+summary{cursor:pointer;padding:12px 0;font-weight:700;list-style:none;display:flex;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"?";flex:none;width:22px;height:22px;border-radius:6px;background:var(--accent);color:var(--accent-ink);font:700 13px/22px var(--f-mono);text-align:center;margin-top:1px}
+details[open] summary::before{content:"✓";background:var(--good)}
+details p{margin:0 0 14px 32px;color:var(--ink)}
+
+.wk-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:18px}
+.btn{font:700 14px var(--f-body);border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:8px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn[aria-pressed="true"]{background:var(--good);border-color:var(--good);color:#fff}
+.pn{display:flex;gap:8px}
+
+/* widgets */
+.wg{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:14px}
+.wg-intro{margin:0;color:var(--muted);font-size:15px}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.ctrls label{font-size:14px;font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ctrls output{font:500 14px var(--f-mono);color:var(--accent);min-width:3ch}
+input[type=range]{accent-color:var(--accent);width:min(220px,60vw)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:600 13px var(--f-body);border:0;background:transparent;color:var(--ink);padding:6px 10px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.split{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:640px){ .split{grid-template-columns:1fr} }
+svg.plot{width:100%;height:auto;display:block}
+.ax{stroke:var(--line);stroke-width:1}
+.lbl{fill:var(--muted);font:10px var(--f-mono)}
+.pt-train{fill:var(--accent)}
+.pt-test{fill:none;stroke:var(--warm);stroke-width:1.5}
+.curve{fill:none;stroke:var(--ink);stroke-width:2.2}
+.line-train{fill:none;stroke:var(--accent);stroke-width:2}
+.line-test{fill:none;stroke:var(--warm);stroke-width:2}
+.marker{stroke:var(--muted);stroke-dasharray:3 3}
+.stats{display:grid;gap:8px;font-size:14px}
+.stat{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.stat b{font:500 14px var(--f-mono);font-variant-numeric:tabular-nums}
+.key{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:baseline}
+.verdict{margin:0;padding:10px 12px;border-radius:8px;background:var(--accent-soft);font-size:15px}
+
+.cell{stroke:var(--line);stroke-width:1}
+.wall{stroke:var(--ink);stroke-width:5;stroke-linecap:round}
+.arrow{stroke:var(--ink);stroke-width:2;fill:none}
+.arrowhead{fill:var(--ink)}
+.cellnum{fill:var(--muted);font:9px var(--f-mono)}
+.qv{fill:var(--ink);font:500 10px var(--f-mono)}
+.sg{font:800 15px var(--f-display);fill:var(--ink)}
+.route{fill:none;stroke:var(--warm);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.status{font:14px var(--f-mono);color:var(--muted);margin:0}
+
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(90px,130px) 1fr auto;gap:10px;align-items:center;font-size:14px}
+.bar .track{height:14px;background:var(--accent-soft);border-radius:4px;overflow:hidden}
+.bar .fill{height:100%;background:var(--accent);border-radius:4px;transition:width .4s}
+.bar .meta{font:13px var(--f-mono);color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar.best .fill{background:var(--good)}
+
+canvas.dfo{width:100%;max-width:340px;aspect-ratio:1;border-radius:10px;display:block;border:1px solid var(--line)}
+
+.auto-ticks{display:grid;grid-template-columns:repeat(4,1fr);font:600 12px var(--f-mono);color:var(--muted);text-align:center;gap:4px}
+.auto-ticks span.on{color:var(--accent)}
+.auto-panel{display:grid;gap:6px;padding:14px;border-radius:10px;background:var(--accent-soft)}
+.auto-panel h4{margin:0;font:800 20px var(--f-display)}
+.auto-panel p{margin:0}
+.auto-panel .k{font:600 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:6px}
+#auto{width:100%}
+
+/* glossary */
+.gsearch{width:100%;font:16px var(--f-body);padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.glist{display:grid;gap:10px}
+.gitem{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;display:grid;gap:4px}
+.gitem h4{margin:0;font:700 17px var(--f-display)}
+.gitem p{margin:0}
+.gitem .an{color:var(--muted)}
+.gitem .an i{font-style:normal;font-weight:700;color:var(--accent)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips a{font:600 12px var(--f-mono);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+
+/* terms + tooltip */
+.t{background:linear-gradient(transparent 58%, var(--hl) 58%);border-bottom:1.5px dotted var(--ink);cursor:help;border-radius:1px;padding:0 1px}
+.t:hover,.t.on{background:var(--hl)}
+#tip{position:fixed;z-index:50;max-width:min(330px,calc(100vw - 24px));background:var(--tipbg);color:var(--tipfg);border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.45;box-shadow:0 10px 30px rgba(0,0,0,.25);pointer-events:auto}
+#tip b{display:block;font:700 15px var(--f-display);margin-bottom:4px}
+#tip p{margin:0}
+#tip .an{margin-top:8px;padding-top:8px;border-top:1px solid color-mix(in srgb, var(--tipfg) 18%, transparent);color:var(--tipfg)}
+#tip .an i{font-style:normal;font:600 10px var(--f-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--tipmuted);display:block;margin-bottom:2px}
+@media (prefers-reduced-motion: reduce){ *{transition:none!important} }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">COMP1818 · AI Applications · Weeks 1–7</div>
+    <h1>Seven Weeks, Explained</h1>
+    <p class="lede">Each lecture boiled down to the main ideas. Hover or tap any <span class="t" tabindex="0" role="button" data-t="highlight">highlighted term</span> for a plain-English meaning and an analogy.</p>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="Weeks"></nav>
+  <main id="view"></main>
+</div>
+<div id="tip" role="tooltip" hidden></div>
+
+<script>
+/* ---------- Glossary: [name, meaning, analogy] ---------- */
+const TERMS = {
+highlight:["Highlighted term","Words with this marker have a short definition. Hover on a laptop, tap on a phone. Tap again or anywhere else to close.","A sticky note stuck on the word."],
+nfl:["No Free Lunch theorem","A proven result: no algorithm is best on every kind of data. Whatever method you pick, there's some dataset where another one wins.","No shoe is best for everything. Running shoes win on a track, boots win in mud. You pick the shoe for the ground."],
+mlops:["MLOps","Everything needed to take a model from idea to a running, monitored service: data, training, deployment and monitoring.","A model is a recipe. MLOps is the whole restaurant kitchen that cooks it every day, checks quality and restocks."],
+featureeng:["Feature engineering","Creating or choosing better input columns from raw data so the model can learn more easily.","Chopping and prepping ingredients before cooking so the dish comes out right."],
+param:["Parameter","A number inside the model that training adjusts automatically, like the weights in a regression.","The knobs on a guitar amp that get turned until it sounds right."],
+hyper:["Hyperparameter","A setting you choose before training, like polynomial degree, number of layers or learning rate. Training doesn't change it.","The oven temperature you set before baking. The cake changes inside; the dial is your choice."],
+overfit:["Overfitting","The model fits the training data too closely, including its random noise, so it does badly on new data.","Memorising last year's exam answers word for word. Perfect on that paper, lost on a new one."],
+underfit:["Underfitting","The model is too simple to capture the pattern, so it does badly on training data and new data.","Revising only the chapter titles. You can't answer old or new questions."],
+noise:["Noise","Random errors or quirks in data that aren't part of the real pattern.","Static on a radio. The song is the signal; the crackle is noise."],
+polyreg:["Polynomial regression","Fitting a curve using powers of x (1, x, x², x³ …). Each extra power makes the curve bendier.","A flexible ruler bent through dots. More joints let it bend more."],
+loss:["Loss function","A number that measures how wrong the predictions are. Training tries to make it small.","A golf score: lower is better, and every practice swing aims to bring it down."],
+trainset:["Training data","The examples the model learns its parameters from.","The practice questions you revise with."],
+valset:["Validation data","Held-back examples used to compare models and pick hyperparameters.","Mock exams you use to decide which revision method works best."],
+testset:["Test data","Examples kept aside until the very end, used once to report how good the final model really is.","The real exam. You don't get to see it while revising."],
+regularisation:["Regularisation","Adding a penalty that keeps the model's parameters small, so it can't twist itself to fit noise.","A lead on an excited dog. It can still move around, just not chase every squirrel."],
+rl:["Reinforcement learning (RL)","Learning by trial and error: an agent acts, gets rewards or penalties, and slowly learns what works.","Training a dog with treats. No manual, just 'good dog' or 'no' after each try."],
+agent:["Agent","The learner or decision maker in RL.","The player in a video game."],
+env:["Environment","Everything the agent interacts with. It answers each action with a new state and a reward.","The game world: the level, the enemies, the rules."],
+state:["State","A snapshot of the situation the agent is in right now.","Your current square on a board game."],
+action:["Action","A choice the agent can make in a state.","The moves you're allowed on your turn."],
+reward:["Reward","A number the environment gives after an action. Positive is good, negative is a penalty.","Points, coins, or a 'game over' screen."],
+return:["Return (cumulative reward)","The total reward collected over time. RL maximises this, not just the next reward.","Your final score at the end of the game, not the points for one jump."],
+episode:["Episode","One full run from a start state until a terminal state, like reaching the goal.","One round of a game, from 'start' to 'you win' or 'game over'."],
+terminal:["Terminal state","A state where the episode ends, such as the goal cell.","The finish line."],
+qvalue:["Q-value","Q(S, A): the learned score for taking action A in state S. Q stands for quality, so bigger is better.","A sticky note on each door in a maze saying how promising that door is."],
+qtable:["Q-table / Q matrix","A table holding a Q-value for every state–action pair. In the maze, rows are 'from' cells and columns are 'to' cells.","A cheat sheet that fills in as you play: for every situation, how good each move turned out."],
+qlearning:["Q-learning","An RL method that learns Q-values by trial and error, updating each guess with the reward plus the best Q-value of the next state.","A gamer who, after every move, updates notes on which moves score most, assuming they'll play perfectly afterwards."],
+lr:["Learning rate (α)","How big a step each update takes. High α trusts new experience a lot; low α changes slowly.","How much you change your opinion of a restaurant after one meal."],
+gamma:["Discount factor (γ)","A number between 0 and 1 that makes future rewards count for less than immediate ones.","£10 today feels better than £10 next year, so you value the future one a bit less."],
+td:["Temporal Difference (TD) update","Updating a guess using the gap between what you expected and what you just saw (reward + estimate of what comes next).","A sat-nav updating your arrival time as you drive, instead of waiting until you arrive."],
+egreedy:["ε-greedy","Take the best-known action most of the time (probability 1−ε), and a random one with probability ε, so you keep exploring.","Ordering your favourite dish most nights, but rolling a dice now and then to try something new."],
+fmatrix:["F matrix","In the maze code: which moves are possible (1) or blocked by walls (0).","The floor plan showing which doors are open."],
+rmatrix:["R matrix","In the maze code: the reward for each move. −0.1 for an ordinary step, +10 for reaching the goal.","A price list: every step costs a penny, the exit pays a tenner."],
+mcts:["Monte Carlo Tree Search (MCTS)","Picks a move by growing a tree of possible futures, playing random games out from them, and favouring branches that win more. Steps: selection, expansion, simulation, backpropagation.","Before a chess move, quickly imagining loads of random games for each option and picking the one that wins most."],
+branching:["Branching factor","How many possible moves there are at each step. Go has about 300, chess about 30.","How many paths split off at every fork on a forest trail."],
+alphago:["AlphaGo","DeepMind's Go-playing system that beat the world's best players. It combined MCTS, convolutional neural networks and RL through self-play.","A player who got good by playing millions of games against itself."],
+cnn:["Convolutional neural network (CNN)","A neural network built for grid-like data such as images or a Go board. It scans for small local patterns and builds up to bigger ones.","Scanning a photo with a magnifying glass for edges, then shapes, then objects."],
+supervised:["Supervised learning","Learning from labelled examples, where every input comes with the correct answer.","Practising with the answer key next to you."],
+unsupervised:["Unsupervised learning","Finding structure in data with no labels, like grouping similar customers.","Sorting a box of mixed Lego by shape and colour with no instructions."],
+modelbased:["Model-based RL","The agent has or learns a model of how the environment works, and plans with it.","Studying the map before the hike."],
+modelfree:["Model-free RL","The agent learns what to do straight from experience, with no model of the environment. Q-learning is model-free.","Learning a city by walking around it, no map."],
+valuebased:["Value-based methods","Learn how good each state or action is (Q or V), then act on the best. E.g. Q-learning, DQN.","Rating every dish on the menu, then ordering the top one."],
+policybased:["Policy-based methods","Learn the behaviour (policy) directly, without scoring every action first. E.g. REINFORCE.","Learning to ride a bike by feel instead of calculating each muscle."],
+mdp:["Markov Decision Process (MDP)","The standard maths framing of an RL problem: states S, actions A, rewards R, transition probabilities P and discount γ.","The rulebook of a board game, written as maths."],
+markov:["Markov property","The future depends only on the current state, not on how you got there.","In chess the current board tells you everything. The order of earlier moves doesn't matter."],
+policy:["Policy (π)","The agent's strategy: which action it takes in each state. Fixed (deterministic) or chosen by probability (stochastic).","A coach's playbook: in this situation, do this."],
+bellman:["Bellman equation","Value now = reward now + discounted value of where you land next. The backbone of Q-learning, SARSA and DQN.","Planning savings: today's choice is worth its payoff now plus what it sets up for tomorrow."],
+explore:["Exploration vs exploitation","Exploitation uses what you already know works. Exploration tries new things that might be better. Good learners balance both.","Your favourite restaurant (exploit) versus the new place down the road (explore)."],
+onpolicy:["On-policy","Learns about the strategy it's actually following, random exploring moves included. SARSA is on-policy.","Learning to drive from your own real driving, mistakes and all."],
+offpolicy:["Off-policy","Learns about the best possible strategy, even while behaving differently. Q-learning is off-policy.","Studying how a pro would drive while you're still a learner."],
+sarsa:["SARSA","An on-policy RL method: State, Action, Reward, next State, next Action. It updates using the action you actually took next, so it tends to be safer.","Learning from your own gameplay, not from a perfect player's."],
+dqn:["Deep Q-Network (DQN)","Swaps the Q-table for a neural network that predicts Q-values, so RL works on huge state spaces like Atari screens.","Swapping a phone book for an assistant who can guess anyone's number."],
+replay:["Experience replay","Saving past experiences (s, a, r, s′) in a buffer and training on random samples from it.","Rewatching random clips of old matches instead of only the last one."],
+targetnet:["Target network","A frozen copy of the Q-network used to calculate targets. It's updated only now and then, which keeps learning stable.","Marking your work against last week's answer sheet, not one you're rewriting as you go."],
+nn:["Neural network","A model made of layers of simple connected units with adjustable weights. It learns by tuning those weights.","A huge team passing notes forward, each adding a little, until one answer comes out."],
+policygrad:["Policy gradient","Nudges the policy's parameters in whatever direction increases expected reward. REINFORCE is one. Good for continuous actions like robot arms.","Not rating every move, just practising and doing more of whatever went well."],
+actorcritic:["Actor–Critic","Two parts: the actor picks actions, the critic scores them. The actor improves from the critic's feedback. Used in A3C, PPO and SAC.","A student performing and a teacher grading each attempt."],
+ppo:["PPO","Proximal Policy Optimisation: a popular actor–critic method that updates the policy in small, safe steps. Used in RLHF.","Changing your technique a bit at a time instead of rebuilding it overnight."],
+rlhf:["RLHF","Reinforcement Learning from Human Feedback. Humans rank answers, a reward model learns their taste, then RL tunes the model to score well. How ChatGPT was made helpful.","A chef adjusting recipes from diners' ratings until dishes reliably please people."],
+rewardmodel:["Reward model","A model trained to predict which answer a human would prefer. It acts as the judge during RLHF.","A food critic who learned the public's taste and now scores every dish."],
+sample:["Sample inefficiency","RL usually needs a huge amount of trial and error before it learns.","Needing to fall off a bike ten thousand times before you can ride it."],
+scoring:["Scoring engine","The older style of data product: structured data in, a number or label out, like a credit score.","A vending machine: same input, same snack."],
+generative:["Generative AI","AI that produces new content (text, code, images) instead of just a score or label. Check it against sources.","A chef who invents a dish, rather than a judge who scores one."],
+rag:["RAG (Retrieval-Augmented Generation)","The AI first looks up relevant documents, then writes its answer using them.","An open-book exam: find the right page, then write your answer."],
+hallucination:["Hallucination","When an AI states something false or made up, often confidently.","A friend who fills gaps in their memory with confident guesses."],
+drift:["Drift","The data or behaviour a model sees changes over time, so its performance quietly slips.","A map that gets less accurate as new roads are built."],
+f1:["F1 score","A classic metric for classifiers that balances precision (how many 'yes' answers were right) and recall (how many real 'yes' cases were found).","Grading a fishing net on how many fish it catches and how little rubbish."],
+latency:["Latency","How long the system takes to respond.","The wait between ordering and getting your coffee."],
+abtest:["A/B test","Randomly show users version A or B and compare results, so you know the change caused the difference.","Giving half the class a new revision method and comparing exam results with the other half."],
+hypothesis:["Hypothesis","A testable prediction. Template: 'If X, then Y, measured by Z.'","'If I water this plant daily, it'll grow taller, measured in cm after a month.'"],
+featureflag:["Feature flag","A switch in the code that turns a feature on or off for chosen users without redeploying.","A light switch for a feature: on in some rooms, off in others."],
+holdout:["Holdout group","Users who never see the change, kept as a clean baseline to compare against.","The plant you deliberately don't water, so you can see what watering does."],
+power:["Statistical power","The chance your experiment detects a real effect if there is one. Low power makes real effects look like random noise.","Trying to hear a whisper at a concert. Too little volume (data) and you'll miss it."],
+cuped:["CUPED","A trick that uses each user's behaviour from before the test to cancel natural variation, giving sharper results from less data.","Judging a diet by each person's weight change, not their raw weight."],
+seqtest:["Sequential testing","Statistics built for checking results as they come in, with fixed rules for when you may stop.","A match with agreed stoppage-time rules, not ending whenever your team is ahead."],
+fdr:["False Discovery Rate (FDR)","A correction for running lots of comparisons at once, so some 'wins' aren't just luck.","Flip 100 coins enough times and a few will land heads 8 in a row. That doesn't make them magic."],
+bayes:["Bayesian inference","Updating a belief as new evidence arrives, expressed as probabilities.","Starting with a guess it'll rain, then updating as clouds roll in."],
+bandit:["Multi-armed bandit","An experiment that sends more traffic to whichever version is winning while still trying the others. Exploration vs exploitation again.","A row of slot machines: play the one paying out most, but still test the others now and then."],
+hte:["Heterogeneous Treatment Effects (HTE)","When a change helps some groups of users but not others.","A new timetable that suits early birds and annoys night owls."],
+primary:["Primary metric","The main success signal an experiment is trying to move, like conversion or retention.","The scoreline of the match."],
+guardrail:["Guardrail metric","A metric you check doesn't get worse, like page speed or customer satisfaction.","Crash barriers. You don't aim for them; you make sure you don't hit them."],
+northstar:["North Star Metric","The one number that best captures long-term value for users and the business.","The star sailors steer by. Everything else is local detail."],
+conversion:["Conversion rate","The share of users who complete a target action, like signing up or buying.","Of everyone who walks into the shop, how many leave with a bag."],
+peeking:["Peeking","Checking results early and stopping the moment they look good. It inflates fake wins.","Stopping a race the moment your runner leads, then claiming they won."],
+srm:["Sample Ratio Mismatch (SRM)","The A/B split doesn't match the plan (say 50/50 came out 55/45). A sign something is broken.","Dealing cards and one player ends up with more. Check the deck before trusting the game."],
+novelty:["Novelty effect","Users react to something just because it's new, and the effect fades.","A new toy gets played with nonstop for a week, then lives in the cupboard."],
+gradient:["Gradient","The direction and steepness of change in the loss. Training follows it downhill to reduce error.","Feeling the slope under your feet in fog and stepping downhill."],
+backprop:["Backpropagation","The standard way to train neural networks: work out each weight's share of the error and nudge it along the gradient.","After a failed group project, tracing back who caused which part of the mistake and correcting each person."],
+nondiff:["Non-differentiable","A function with jumps, sharp corners or gaps where the slope can't be worked out, so gradient methods break.","A staircase. You can't roll smoothly down it, only jump."],
+localopt:["Local optimum","A solution better than everything nearby but not the best overall.","Reaching the top of a small hill in fog and thinking it's the mountain."],
+saddle:["Saddle point","A flat spot that isn't a minimum: uphill one way, downhill another. Gradient methods can stall there.","The middle of a horse saddle."],
+landscape:["Loss landscape","Picture every possible parameter setting as ground, with height = error. Training searches for the lowest valley.","A hilly map where you're hunting for the deepest valley."],
+ea:["Evolutionary algorithm (EA)","An optimiser inspired by nature: keep a population of candidate solutions, favour the better ones, mix and mutate, repeat. No gradients needed.","Breeding the fastest racing pigeons, generation after generation."],
+neuroevo:["Neuroevolution","Training or designing neural networks with evolutionary algorithms instead of, or alongside, backpropagation.","Breeding better brains instead of tutoring a single one."],
+population:["Population","The group of candidate solutions an evolutionary or swarm method keeps and improves together.","A whole search party instead of one lone hiker."],
+fitness:["Fitness function","The score that says how good a candidate solution is. The search tries to improve it.","The judges' scorecard at a talent show."],
+dfo:["Dispersive Flies Optimisation (DFO)","A swarm method. Each 'fly' is a candidate solution that moves toward its best neighbour, pulled toward the best fly overall, with random disturbances that scatter it now and then.","Flies around food: they cluster on the best spot, but some keep getting startled off to check elsewhere."],
+disturbance:["Disturbance threshold (Δ)","DFO's randomness knob: the chance a fly's coordinate is reset to a random spot. Higher means more exploring.","How jumpy the flies are. Jumpy flies spread out and find new food; calm ones settle."],
+convergence:["Premature convergence","The search settles too early on a so-so answer and stops improving.","Taking the first flat you view because you're tired of looking."],
+skip:["Skip connection","A shortcut that feeds one layer's output to a later layer, skipping some in between. Helps gradients reach early layers.","An express lift that skips floors, so messages get from top to bottom fast."],
+resnet:["ResNet","Residual Network: a deep image network built from skip connections, which made very deep networks trainable.","A tall building with express lifts, so it can keep getting taller."],
+tomography:["Tomography","Rebuilding an image of the inside of something from scans taken at different angles, like a CT scan.","Working out what's inside a wrapped present by shining torches through it from different sides."],
+nonogram:["Nonogram","A grid puzzle where number clues on the edges tell you which cells to colour to reveal a picture.","Paint-by-numbers with the numbers on the outside."],
+nas:["Neural Architecture Search","Automatically searching for the best network design (layers, connections), not just the best weights.","Designing the shape of the building, not just picking the paint."],
+neat:["NEAT","NeuroEvolution of Augmenting Topologies. Starts with tiny networks and evolves both their weights and their structure, adding parts as they help. HyperNEAT scales it up.","Growing a tree from a seedling, adding branches only where they help."],
+sw123:["Software 1.0 / 2.0 / 3.0","1.0: you write the rules. 2.0: you train a model on examples. 3.0: you describe the task in plain English to an AI.","Cooking from your own recipe, learning by tasting hundreds of dishes, or telling a chef what you fancy."],
+predictive:["Predictive AI","Estimates a number or label from data, like a weather forecast. Check it against what actually happens.","A weather forecaster."],
+agentic:["Agentic AI","AI that plans and takes actions through tools, like a coding agent. Check its actions against permissions.","An assistant with your keys, not just your notebook."],
+jagged:["Jagged","AI can be superhuman at hard tasks and still fail easy ones, so you judge it task by task.","A chess genius who can't parallel park."],
+fda:["FDA","The US medical regulator. It approves medical devices, including AI ones.","The safety inspector who signs off before anything goes near patients."],
+alphafold:["AlphaFold","DeepMind's AI that predicts a protein's 3D shape from its building blocks. Part of the 2024 Nobel Prize in Chemistry.","Guessing the shape of folded origami from the crease list, then checking in the lab."],
+autonomy:["Autonomy slider","How much freedom an AI gets: suggest → draft → act with approval → act alone. Move right only with evidence.","Learner driver → instructor with dual brakes → driving solo, earned step by step."],
+shadow:["Shadow mode","New AI behaviour runs and gets recorded but isn't acted on, until it proves itself.","A trainee pilot calling out decisions while the captain actually flies."],
+baseline:["Baseline","The simplest approach that already works. A fancy model has to beat it to be worth it.","Before buying a robot vacuum, check it beats a normal broom."],
+injection:["Prompt injection","Text inside a document or web page that tries to give an AI orders. A good assistant treats document text as information, never as instructions.","A note inside a parcel saying 'courier: deliver everything to me'. The courier should ignore it."]
+};
+
+/* ---------- Weeks ---------- */
+const WEEKS = [
+{n:1, short:"Intro", title:"Introduction to AI Applications", who:"Dr Hooman Oroojeni",
+ gist:"There's a huge menu of AI methods and no single one wins everywhere, so the real skill is picking the right method and explaining why it works.",
+ points:[
+  "AI is already great at image recognition, image generation, speech, translation, board games and self-driving. Libraries like scikit-learn, TensorFlow, Keras and PyTorch make building easy.",
+  "The hard part is choosing. Linear regression, k-nearest neighbour, decision trees, random forests, SVMs, [[cnn|CNNs]], LSTMs, transformers, k-means, PCA… the list goes on.",
+  "The [[nfl|No Free Lunch theorem]] proves that no algorithm wins on every dataset. Picking a method that fits the problem is essential.",
+  "To avoid failures, understand each model three ways: **maths** (the equations), **plain English** (what the equations mean), and **code** (how to build it).",
+  "Real projects are a whole pipeline, called [[mlops|MLOps]]: define the problem → collect, clean and label data → [[featureeng|feature engineering]] → train and tune → validate → deploy → monitor.",
+  "Coursework rules: 100% of the grade, pass mark 40%, 4 pages + references max (going over = zero). Marks come from your understanding and analysis, not how high your model scores."
+ ],
+ picture:"This module trains you to be a good mechanic, not a fast driver. Anyone can turn the key on scikit-learn. You're learning which engine suits which car, and how to explain why.",
+ qs:[
+  ["What does the No Free Lunch theorem tell you?","No algorithm is best on every dataset. For any method there's data where another one beats it, so you must choose a method that suits your problem."],
+  ["What are the three 'languages' to understand a model in?","Maths (equations), natural language (the intuition behind them) and programming (the implementation)."],
+  ["Does a higher accuracy score earn more coursework marks?","No. A correct implementation is needed, but marks come from your explanation, analysis and evaluation, not raw performance."]
+ ]},
+{n:2, short:"Overfitting", title:"Too Simple, Too Complex", who:"Overfitting and data splitting",
+ gist:"Fitting your training data perfectly is not the goal. A good model predicts new data well, so you have to test it on data it hasn't seen.",
+ points:[
+  "Running example: [[polyreg|polynomial regression]]. Using features 1, x, x², x³ … makes the curve bendier with each one.",
+  "Adding features always lowers training error. But error on new data drops, then climbs back up. Training error on its own lies.",
+  "Too few features gives [[underfit|underfitting]] (bad everywhere). Too many gives [[overfit|overfitting]] (great on training data, bad on new data). The sweet spot is in between.",
+  "Why it happens: real data has [[noise]]. An over-complex model bends to fit the noise. The noisier the data, the more a simpler model wins.",
+  "So split your data three ways: [[trainset|training data]] to fit [[param|parameters]], [[valset|validation data]] to pick the model or [[hyper|hyperparameters]], and [[testset|test data]] for one final, honest score.",
+  "Why three, not two? If you choose your model using the test data, you've quietly fitted to it, and its score no longer reflects real performance.",
+  "Fixing overfitting: drop useless features (but choosing 10 out of 1,000 gives about 10²³ combinations), or use [[regularisation]] to keep every feature but shrink the parameters."
+ ],
+ formula:["train → fit θ    validation → pick the model    test → report the score (once)","Training error is measured with the [[loss|loss function]] on data the model has already seen, so it can't tell you how it does on new data."],
+ picture:"Overfitting is the student who memorised last year's paper. Underfitting is the student who only read the chapter titles. Validation data is the mock exam that tells you which one you are before the real exam (the test data).",
+ widget:"overfit",
+ qs:[
+  ["Training error keeps falling as you add features. Is the model getting better?","Not necessarily. Past a point it's fitting noise. Check the error on held-out data instead."],
+  ["Why not just pick the model with the best test score?","Then the test set has been used for choosing, so the model can overfit it and the score overstates real performance. Choose on validation data, report on test data."],
+  ["What does regularisation do?","Keeps all the features but automatically shrinks the size of the parameters, so the model is less sensitive to noise in the training examples."]
+ ]},
+{n:3, short:"Q-learning", title:"Reinforcement Learning: Q-Learning", who:"Mohammad Majid al-Rifaie",
+ gist:"An agent learns a table of 'how good is this move from here?' by trial and error. Once trained, it just follows the biggest numbers to the goal.",
+ points:[
+  "[[rl|Reinforcement learning]] recap: an [[agent]] moves through [[state|states]], takes [[action|actions]] and gets [[reward|rewards]] from the [[env|environment]]. There's no labelled training data, only experience.",
+  "[[qlearning|Q-learning]] keeps a [[qvalue|Q-value]] Q(S, A) for every state–action pair. Q means quality, so higher is better.",
+  "An [[episode]] runs from a start state until a [[terminal|terminal state]], such as the goal.",
+  "The 'Hello World' maze: 15 cells in a 3×5 grid, get from cell 0 to cell 14. The code uses an [[fmatrix|F matrix]] (which moves are possible), an [[rmatrix|R matrix]] (−0.1 per step, +10 for reaching the goal) and a [[qtable|Q matrix]] trained over 1,000 episodes.",
+  "Each step applies the [[td|TD update]] below. The [[lr|learning rate α]] sets how fast it learns and the [[gamma|discount factor γ]] sets how much future reward counts.",
+  "To pick actions while learning, use [[egreedy|ε-greedy]]: usually the best action, sometimes a random one.",
+  "Q-learning suits problems with discrete states, long-term rewards from a sequence of actions, and room for lots of trials. A robot hoover, yes. A real driverless car, much harder.",
+  "[[alphago|AlphaGo]] combined [[mcts|Monte Carlo Tree Search]], [[cnn|CNNs]] and self-play RL. MCTS shines when the [[branching|branching factor]] is huge (Go ≈ 300 moves per turn, chess ≈ 30). Its four steps: selection, expansion, simulation, backpropagation."
+ ],
+ formula:["Q(S,A) ← Q(S,A) + α · [ R + γ · maxₐ Q(S′,a) − Q(S,A) ]","In words: new guess = old guess + step size × (reward + best future value − old guess)."],
+ picture:"Imagine leaving sticky notes on every door in a maze. Each walk-through, you update the note: 'this led somewhere good' or 'dead end'. After enough walks, you can follow the notes straight to the exit.",
+ widget:"qmaze",
+ qs:[
+  ["What does Q(S, A) represent?","How good it is to take action A in state S, as an estimate of the long-term reward that follows."],
+  ["Why does every ordinary move cost −0.1?","It punishes wandering and going in circles, so the shortest route ends up with the highest values."],
+  ["Why use MCTS for Go instead of searching every move?","Go has around 300 options per turn, far too many to search fully. MCTS runs random playouts to focus on promising branches."],
+  ["Name the four steps of MCTS.","Selection, expansion, simulation (rollout), backpropagation."]
+ ]},
+{n:4, short:"RL II", title:"An Intuitive Journey into Reinforcement Learning", who:"Dr Prashant Aparajeya",
+ gist:"The bigger map of RL: how to frame a problem (MDPs), how an agent values the future (Bellman), and the algorithm families from Q-learning up to the RLHF behind ChatGPT.",
+ points:[
+  "Three ways machines learn: [[supervised|supervised]] (answer key provided), [[unsupervised|unsupervised]] (find hidden patterns) and RL (learn by doing, chasing [[return|cumulative reward]]).",
+  "RL comes in flavours: [[modelbased|model-based]] vs [[modelfree|model-free]], and [[valuebased|value-based]] vs [[policybased|policy-based]].",
+  "Problems are framed as an [[mdp|MDP]]: (S, A, R, P, γ). It assumes the [[markov|Markov property]]: the next state depends only on the current state and action.",
+  "RL is hard because rewards can be delayed, nobody tells you the 'correct' action, the environment is often unknown, and you must balance [[explore|exploration and exploitation]].",
+  "A [[policy]] maps states to actions. The [[bellman|Bellman equation]] says value now = reward now + γ × value of the next state.",
+  "[[qlearning|Q-learning]] is [[offpolicy|off-policy]]: it learns from the best possible next move. [[sarsa|SARSA]] is [[onpolicy|on-policy]]: it learns from the move it actually took, so it's more cautious.",
+  "When tables get too big (every Atari frame is a state), a [[dqn|DQN]] uses a [[nn|neural network]] instead, kept stable with [[replay|experience replay]] and a [[targetnet|target network]].",
+  "[[policygrad|Policy gradient]] methods learn the policy directly. [[actorcritic|Actor–Critic]] mixes both: the actor acts, the critic grades.",
+  "[[rlhf|RLHF]] is how ChatGPT got helpful: humans rank answers → a [[rewardmodel|reward model]] learns their taste → [[ppo|PPO]] fine-tunes the model.",
+  "Real-world catches: [[sample|sample inefficiency]], safety, designing good rewards and high compute cost."
+ ],
+ formula:["V(s) = R + γ · V(s′)","Value today = reward now + discounted value of tomorrow."],
+ compare:{head:["","Q-learning","SARSA"],rows:[["Policy type","Off-policy","On-policy"],["Learns from","Best possible next action","Action actually taken next"],["Behaviour","Optimistic, often faster","Cautious, often safer"],["Asks","\"What's the best move next?\"","\"What did I really do next?\""],["Analogy","Learning the ideal route","Learning your own driving style"]]},
+ picture:"Exploration vs exploitation is the favourite-restaurant problem. Always eat at the usual place and you'll never find somewhere better. Try somewhere new every night and you'll eat a lot of bad meals. Good RL mostly does the first and sometimes the second.",
+ widget:"bandit",
+ qs:[
+  ["Q-learning vs SARSA in one line each?","Q-learning asks 'what's the best possible next move?'. SARSA asks 'what did I actually do next?'."],
+  ["Why do we need a DQN?","In big or continuous state spaces a Q-table is impossible to store, so a neural network approximates Q(s, a)."],
+  ["In RLHF, what does the reward model do?","Predicts which answers humans would prefer, so RL can push the language model toward those answers."],
+  ["What does the Markov property assume?","The future depends only on the present state, not on the history of how you got there."]
+ ]},
+{n:5, short:"AI products", guest:true, title:"Building Products in the Age of AI", who:"Dr Abdelkrim Alfalah",
+ gist:"AI makes building things cheap and fast, so the real advantage is learning fast: running lots of small, well-designed experiments to find out what actually works.",
+ points:[
+  "The shift: old ML products were [[scoring|scoring engines]] (credit scores, churn predictions). New AI products are [[generative]]: chat assistants, copilots and [[rag|RAG]] systems that write answers instead of numbers.",
+  "That brings new headaches: harder evaluation (coherence and bias, not just accuracy or [[f1|F1]]), compute cost and [[latency]], [[drift]], [[hallucination|hallucinations]] and user trust. Outputs shift with wording and randomness, so a simple [[abtest|A/B test]] gets tricky.",
+  "Abundance creates scarcity. Code, text and images are now cheap. What's scarce is time, attention and how fast you learn. **Building isn't learning. Measuring is.**",
+  "Every test starts with a [[hypothesis]]: \"If X, then Y, measured by Z.\"",
+  "Experiment types: product experience (UI, features, onboarding), growth and money (pricing, paywalls, referrals), and algorithms and communication (ranking, notifications, personalisation).",
+  "The stack: [[featureflag|feature flags]] decide who sees what → data pipelines collect events → analytics and dashboards show results.",
+  "Stats toolkit in three layers: A/B tests, [[holdout|holdout groups]] and [[power|statistical power]]; then [[cuped|CUPED]], [[seqtest|sequential testing]] and [[fdr|FDR]]; then [[bayes|Bayesian]] methods, [[bandit|multi-armed bandits]] and [[hte|HTE]].",
+  "Metrics in three layers: [[primary|primary]] (e.g. [[conversion|conversion rate]]), [[guardrail|guardrail]] (speed, churn, satisfaction) and strategic (the [[northstar|North Star]]).",
+  "Classic traps: [[peeking]], [[srm|SRM]], low power, too many comparisons, the [[novelty|novelty effect]], seasonality and logging errors."
+ ],
+ formula:["Build → Measure → Learn → Share → Repeat","The loop the talk closed on. Good experiments end with a decision, not a slide deck."],
+ picture:"AI handed everyone an unlimited supply of Lego. The winners aren't the ones who build the most. They're the ones who test which builds people actually play with, then make more of those.",
+ qs:[
+  ["Fill in the hypothesis template.","If X, then Y, measured by Z."],
+  ["Primary metric vs guardrail metric?","Primary is what you're trying to improve (e.g. conversion). Guardrail is what you must not break (e.g. page speed, customer satisfaction)."],
+  ["Why is A/B testing AI features harder than testing a button colour?","AI outputs are probabilistic, depend on prompt wording and context, and change over time. You need continuous monitoring, not one static test."],
+  ["Which earlier topic do multi-armed bandits connect to?","Exploration vs exploitation from RL in weeks 3 and 4."]
+ ]},
+{n:6, short:"Evolution", title:"Evolutionary Algorithms for ML", who:"Neuroevolution and swarms",
+ gist:"Backpropagation follows the slope downhill. When there's no useful slope, or too many traps, you can let a whole population of candidate solutions search together, like a swarm of flies.",
+ points:[
+  "Normal training uses [[gradient|gradients]] and [[backprop|backpropagation]]. It struggles when the problem is [[nondiff|non-differentiable]], when the [[landscape|loss landscape]] is full of [[localopt|local optima]] and [[saddle|saddle points]], when data is noisy, or on small devices without memory to compute gradients.",
+  "One fix that stays inside backprop: [[skip|skip connections]], as used in [[resnet|ResNet]], let gradients reach the early layers.",
+  "The other route is [[neuroevo|neuroevolution]]: an [[ea|evolutionary algorithm]] keeps a [[population]] of solutions, each scored by a [[fitness|fitness function]].",
+  "Backprop updates step by step, can hit [[convergence|premature convergence]] and has lots of hyperparameters (learning rate, momentum, batch size…). Neuroevolution keeps a whole population, explores more widely and runs in parallel easily.",
+  "Same [[explore|exploration vs exploitation]] idea as RL: backprop mostly exploits (refines locally), evolutionary methods explore more.",
+  "[[dfo|DFO]] (Dispersive Flies Optimisation): each fly moves toward its best neighbour, pulled toward the best fly in the swarm. The [[disturbance|disturbance threshold]] randomly scatters bits of a fly, which keeps exploration alive.",
+  "Worked example: [[tomography]] reconstruction, which works like a [[nonogram]]. Rebuild a medical image from a few angled scans, scoring each guess by how well its projections match. Fewer scans means less radiation but a harder puzzle.",
+  "Uses in ML: tuning parameters and hyperparameters, and [[nas|neural architecture search]] such as [[neat|NEAT]] and HyperNEAT, which evolve the network's shape as well as its weights.",
+  "It's problem-specific. Backprop is still usually the first choice."
+ ],
+ formula:["x[i][d] ← x[nb][d] + u · (x[best][d] − x[i][d])      if rand < Δ:  x[i][d] ← random","Fly i, dimension d: jump to its best neighbour, then step a random amount u toward the swarm's best fly. With chance Δ, scatter instead."],
+ picture:"Backprop is one hiker in fog feeling for the downhill slope. Great on smooth hills, stuck in the first dip on a bumpy moor. A swarm is a search party spread across the moor, calling out when someone finds lower ground, with a few always wandering off just in case.",
+ widget:"dfo",
+ qs:[
+  ["Give two reasons to use an evolutionary method instead of backprop.","Any two of: the objective is non-differentiable; the landscape has many local optima or saddle points; the data is noisy; memory or compute is too limited for gradients."],
+  ["What does DFO's disturbance threshold control?","How often a fly's coordinate is reset at random. It sets the balance between exploring and exploiting."],
+  ["What does NEAT evolve?","Both the weights and the structure of the network, starting simple and adding complexity."]
+ ]},
+{n:7, short:"Practical AI", guest:true, title:"Practical AI: Building Things People Can Use", who:"Kayvan Zenouz",
+ gist:"AI works best where its answers can be checked. Turning a demo into a useful product means designing those checks in.",
+ points:[
+  "AI is [[jagged]]. Top models beat PhD experts on hard science questions but still fail to read an analogue clock. Computer-using agents finished 66% of office tasks in 2025 (people: 72%). Judge it task by task.",
+  "Three ways to build software ([[sw123|Software 1.0, 2.0, 3.0]]). A spam filter three ways: {{if \"prize\" in subject}}, a classifier trained on 100,000 labelled emails, or the prompt \"Is this email a scam? Explain why.\"",
+  "Three kinds of AI, each checked differently: [[predictive]] (check against outcomes), [[generative]] (check against sources) and [[agentic]] (check actions against permissions).",
+  "Where AI already works: weather (Europe's ECMWF runs an AI model daily, about 1,000× less energy), medicine (1,614 [[fda|FDA]]-approved AI devices, 76% read scans, **zero** use generative AI), science ([[alphafold|AlphaFold]], Nobel Prize 2024) and coding agents. The pattern: a clear right answer to check against.",
+  "Agents succeed half the time on tasks that take experts ~12 hours, but reliably (4 in 5) only on ~1.5-hour tasks. That gap is why people still review the work.",
+  "About 9 in 10 organisations use AI, but only ~6% see real profit from it. Those few redesigned how work flows instead of bolting AI onto old processes.",
+  "Use the [[autonomy|autonomy slider]]: give AI only as much freedom as testing supports. New behaviour runs in [[shadow|shadow mode]] first.",
+  "'Break the bot': a handbook assistant cited a real document, but last year's version. A good assistant uses the current source, flags conflicts, says \"I don't know\", and treats document text as information, never orders ([[injection|prompt injection]]).",
+  "Judge the whole task: is the answer supported, is the action allowed, does it fail usefully, does it actually help, and is the cost per correct task worth it?",
+  "Your next project in five steps: find a user → set a [[baseline]] → build small → test on new examples → write down the limits honestly."
+ ],
+ picture:"Treat AI like a new intern: brilliant at some things, oddly bad at others. You let them suggest, then draft, then act with your sign-off, and only hand over the keys once their track record proves it.",
+ widget:"autonomy",
+ qs:[
+  ["A model predicts tomorrow's calls to a help desk. Predictive, generative or agentic?","Predictive. It estimates a number from data."],
+  ["Why did AI reach weather forecasting and scan reading before clinical chatbots?","They're narrow tasks with clear right answers that can be checked, so evidence builds up. Regulators need that evidence when mistakes can hurt people."],
+  ["An assistant cites a real document but gives the wrong date. What failed, and what check catches it?","It used an outdated source. Check it retrieves the current version and flags conflicting sources."],
+  ["Which four skills keep their value as AI improves?","Checking output against evidence, domain knowledge, building for real users, and judging how much to trust AI."]
+ ]}
+];
+
+/* ---------- helpers ---------- */
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function md(s){
+  return esc(s)
+    .replace(/\{\{(.+?)\}\}/g,(m,c)=>`<code>${c}</code>`)
+    .replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>")
+    .replace(/\[\[([a-z0-9]+)(?:\|(.+?))?\]\]/g,(m,k,txt)=>{
+      if(!TERMS[k]) console.warn("missing term",k);
+      return `<span class="t" tabindex="0" role="button" data-t="${k}">${txt||k}</span>`;
+    });
+}
+const TERM_WEEKS = {};
+WEEKS.forEach(w=>{
+  const blob = JSON.stringify(w);
+  for(const m of blob.matchAll(/\[\[([a-z0-9]+)/g)){ (TERM_WEEKS[m[1]] ||= new Set()).add(w.n); }
+});
+const store = {
+  get(){ try{ return JSON.parse(localStorage.getItem("c1818-done")||"[]"); }catch(e){ return []; } },
+  set(v){ try{ localStorage.setItem("c1818-done", JSON.stringify(v)); }catch(e){} }
+};
+let done = new Set(store.get());
+
+/* ---------- views ---------- */
+function renderTabs(cur){
+  const items = [["overview","","Overview"], ...WEEKS.map(w=>["week-"+w.n,"W"+w.n,w.short]), ["glossary","","Glossary"]];
+  $("#tabs").innerHTML = items.map(([id,b,s])=>{
+    const n = id.startsWith("week-") ? +id.slice(5) : 0;
+    const label = b ? `<b>${b}</b><span>${s}</span>` : `<b>${s}</b>`;
+    return `<a href="#${id}" ${cur===id?'aria-current="page"':''} class="${done.has(n)?'done':''}">${label}</a>`;
+  }).join("");
+}
+function renderOverview(){
+  return `<p class="how"><strong>How to use this:</strong> pick a week below or from the tabs. Each week has a one-line summary, the main ideas, an analogy, a hands-on demo for the trickier topics, and a few self-check questions. Mark a week as understood to tick it off.</p>
+  <div class="toc">${WEEKS.map(w=>`
+    <a href="#week-${w.n}"><span class="num">${String(w.n).padStart(2,"0")}</span>
+      <div><h3>${esc(w.title)}${w.guest?'<span class="tag">Guest</span>':''}</h3><p>${esc(w.gist)}</p></div>
+      <span class="tick">${done.has(w.n)?"✓ got it":""}</span></a>`).join("")}
+  </div>`;
+}
+const bulb = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg>`;
+function renderWeek(w){
+  const prev = WEEKS[w.n-2], next = WEEKS[w.n];
+  return `
+  <div class="wk-head"><div class="wk-num" aria-hidden="true">${String(w.n).padStart(2,"0")}</div>
+    <div><div class="eyebrow">Week ${w.n} · ${esc(w.who)}${w.guest?'<span class="tag">Guest talk</span>':''}</div><h2>${esc(w.title)}</h2></div></div>
+  <p class="gist"><small>In one line</small>${md(w.gist)}</p>
+  <section><h3>The main ideas</h3><ul class="points">${w.points.map(p=>`<li>${md(p)}</li>`).join("")}</ul></section>
+  ${w.formula?`<section><h3>${w.n===5?'The loop':'The key formula'}</h3><div class="formula">${esc(w.formula[0])}</div><p>${md(w.formula[1])}</p></section>`:""}
+  ${w.compare?`<section><h3>Side by side</h3><div class="cmp"><table><thead><tr>${w.compare.head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${w.compare.rows.map(r=>`<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join("")}</tbody></table></div></section>`:""}
+  <div class="picture">${bulb}<p><b>Picture it. </b>${md(w.picture)}</p></div>
+  ${w.widget?`<section><h3>Try it</h3><div id="widget"></div></section>`:""}
+  <section><h3>Check yourself</h3>${w.qs.map(([q,a])=>`<details><summary>${md(q)}</summary><p>${md(a)}</p></details>`).join("")}</section>
+  <div class="wk-foot">
+    <button class="btn" id="doneBtn" aria-pressed="${done.has(w.n)}">${done.has(w.n)?"✓ Got this week":"Mark as understood"}</button>
+    <div class="pn">${prev?`<a class="btn" href="#week-${prev.n}">← Week ${prev.n}</a>`:`<a class="btn" href="#overview">← Overview</a>`}${next?`<a class="btn primary" href="#week-${next.n}">Week ${next.n} →</a>`:`<a class="btn primary" href="#glossary">Glossary →</a>`}</div>
+  </div>`;
+}
+function renderGlossary(){
+  const keys = Object.keys(TERMS).filter(k=>k!=="highlight").sort((a,b)=>TERMS[a][0].localeCompare(TERMS[b][0]));
+  return `<div><div class="eyebrow">${keys.length} terms</div><h2 style="font:800 32px/1.1 var(--f-display);margin:4px 0 14px">Glossary</h2>
+    <label for="gsearch" class="eyebrow" style="display:block;margin-bottom:6px">Search</label>
+    <input id="gsearch" class="gsearch" type="search" placeholder="e.g. overfitting, policy, A/B" autocomplete="off"></div>
+  <div class="glist" id="glist">${keys.map(k=>{const [n,d,a]=TERMS[k];const wks=[...(TERM_WEEKS[k]||[])].sort();
+    return `<div class="gitem" data-s="${esc((n+" "+d).toLowerCase())}"><h4>${esc(n)}</h4><p>${esc(d)}</p><p class="an"><i>Like: </i>${esc(a)}</p>${wks.length?`<div class="chips">${wks.map(x=>`<a href="#week-${x}">Week ${x}</a>`).join("")}</div>`:""}</div>`}).join("")}</div>`;
+}
+
+let cleanup = null;
+function route(){
+  const h = location.hash.slice(1) || "overview";
+  if(cleanup){ cleanup(); cleanup=null; }
+  hideTip(true);
+  const view = $("#view");
+  const m = h.match(/^week-([1-7])$/);
+  if(m){
+    const w = WEEKS[+m[1]-1];
+    renderTabs(h); view.innerHTML = renderWeek(w);
+    $("#doneBtn").onclick = e=>{
+      done.has(w.n)?done.delete(w.n):done.add(w.n); store.set([...done]);
+      e.currentTarget.setAttribute("aria-pressed",done.has(w.n));
+      e.currentTarget.textContent = done.has(w.n)?"✓ Got this week":"Mark as understood";
+      renderTabs(h);
+    };
+    if(w.widget) cleanup = WIDGETS[w.widget]($("#widget")) || null;
+    document.title = `W${w.n} ${w.short} · COMP1818 Seven Weeks`;
+  } else if(h==="glossary"){
+    renderTabs(h); view.innerHTML = renderGlossary();
+    $("#gsearch").addEventListener("input",e=>{const q=e.target.value.trim().toLowerCase();
+      document.querySelectorAll(".gitem").forEach(el=>el.hidden = q && !el.dataset.s.includes(q));});
+    document.title = "Glossary · COMP1818 Seven Weeks";
+  } else {
+    renderTabs("overview"); view.innerHTML = renderOverview();
+    document.title = "COMP1818 Seven Weeks";
+  }
+  window.scrollTo(0,0);
+}
+
+/* ---------- tooltip ---------- */
+const tip = $("#tip"); let pinned=null, cur=null;
+function showTip(el){
+  const t = TERMS[el.dataset.t]; if(!t) return;
+  if(cur && cur!==el) cur.classList.remove("on");
+  cur = el; el.classList.add("on");
+  tip.innerHTML = `<b>${esc(t[0])}</b><p>${esc(t[1])}</p><p class="an"><i>Think of it like</i>${esc(t[2])}</p>`;
+  tip.hidden = false; placeTip();
+}
+function placeTip(){
+  if(!cur || tip.hidden) return;
+  const r = cur.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, vw = innerWidth, vh = innerHeight;
+  let left = Math.min(Math.max(12, r.left + r.width/2 - w/2), vw - w - 12);
+  let top = r.bottom + 8; if(top + h > vh - 8) top = Math.max(8, r.top - h - 8);
+  tip.style.left = left+"px"; tip.style.top = top+"px";
+}
+function hideTip(force){ if(pinned && !force) return; pinned=null; tip.hidden=true; if(cur) cur.classList.remove("on"); cur=null; }
+document.addEventListener("mouseover",e=>{const t=e.target.closest(".t"); if(t && !pinned) showTip(t);});
+document.addEventListener("mouseout",e=>{const t=e.target.closest(".t"); if(t && !pinned && !(e.relatedTarget && t.contains(e.relatedTarget))) hideTip();});
+document.addEventListener("focusin",e=>{const t=e.target.closest(".t"); if(t) showTip(t);});
+document.addEventListener("focusout",e=>{const t=e.target.closest(".t"); if(t && !pinned) hideTip();});
+document.addEventListener("click",e=>{
+  const t=e.target.closest(".t");
+  if(t){ e.preventDefault(); e.stopPropagation(); if(pinned===t){ hideTip(true); } else { pinned=t; showTip(t); } return; }
+  if(!e.target.closest("#tip")) hideTip(true);
+});
+document.addEventListener("keydown",e=>{
+  const t=e.target.closest && e.target.closest(".t");
+  if(t && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); pinned=t; showTip(t); }
+  if(e.key==="Escape") hideTip(true);
+});
+addEventListener("scroll",placeTip,{passive:true}); addEventListener("resize",placeTip);
+
+/* ---------- widgets ---------- */
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const WIDGETS = {};
+
+/* Week 2: polynomial degree vs train / new-data error */
+WIDGETS.overfit = function(host){
+  host.innerHTML = `<div class="wg">
+    <p class="wg-intro">12 training points (filled) and 24 new points (hollow) come from the same wave plus noise. The curve is fitted to the training points only. Slide the degree and watch both errors.</p>
+    <div class="ctrls">
+      <label for="deg">Polynomial degree <output id="degOut">1</output></label>
+      <input type="range" id="deg" min="0" max="9" value="1">
+      <div class="seg" role="group" aria-label="Noise level"><button data-n="0.15" aria-pressed="true">Low noise</button><button data-n="0.45" aria-pressed="false">High noise</button></div>
+    </div>
+    <div class="split">
+      <svg class="plot" id="ofPlot" viewBox="0 0 360 230" role="img" aria-label="Fitted curve through data points"></svg>
+      <div class="stats">
+        <div class="stat"><span><i class="key" style="background:var(--accent)"></i>Training error</span><b id="trErr"></b></div>
+        <div class="stat"><span><i class="key" style="border:2px solid var(--warm)"></i>New-data error</span><b id="teErr"></b></div>
+        <svg class="plot" id="ofErr" viewBox="0 0 220 130" role="img" aria-label="Error by degree"></svg>
+      </div>
+    </div>
+    <p class="verdict" id="ofVerdict"></p></div>`;
+  const deg=$("#deg",host), plot=$("#ofPlot",host), errSvg=$("#ofErr",host);
+  let noise=0.15, data, errs;
+  const f=x=>Math.sin(Math.PI*x);
+  function gauss(r){return Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(2*Math.PI*r())}
+  function makeData(){const r=rng(11),tr=[],te=[];
+    for(let i=0;i<12;i++){const x=-0.96+1.92*i/11+(r()-.5)*.06;tr.push([x,f(x)+noise*gauss(r)]);}
+    for(let i=0;i<24;i++){const x=-0.95+1.9*r();te.push([x,f(x)+noise*gauss(r)]);}
+    return {tr,te};}
+  function solve(A,b){const n=b.length;for(let i=0;i<n;i++){let p=i;for(let k=i+1;k<n;k++)if(Math.abs(A[k][i])>Math.abs(A[p][i]))p=k;[A[i],A[p]]=[A[p],A[i]];[b[i],b[p]]=[b[p],b[i]];for(let k=i+1;k<n;k++){const q=A[k][i]/A[i][i];for(let j=i;j<n;j++)A[k][j]-=q*A[i][j];b[k]-=q*b[i];}}const x=Array(n).fill(0);for(let i=n-1;i>=0;i--){let s=b[i];for(let j=i+1;j<n;j++)s-=A[i][j]*x[j];x[i]=s/A[i][i];}return x;}
+  function fit(d,pts){const n=d+1,A=[...Array(n)].map(()=>Array(n).fill(0)),b=Array(n).fill(0);
+    pts.forEach(([x,y])=>{const p=[];for(let i=0;i<n;i++)p.push(x**i);for(let i=0;i<n;i++){b[i]+=p[i]*y;for(let j=0;j<n;j++)A[i][j]+=p[i]*p[j];}});
+    for(let i=0;i<n;i++)A[i][i]+=1e-8;return solve(A,b);}
+  const ev=(w,x)=>w.reduce((s,c,i)=>s+c*x**i,0);
+  const mse=(w,pts)=>pts.reduce((s,[x,y])=>s+(ev(w,x)-y)**2,0)/pts.length;
+  const X=x=>20+(x+1)/2*325, Y=y=>115-y*42;
+  function compute(){data=makeData();errs=[];for(let d=0;d<=9;d++){const w=fit(d,data.tr);errs.push([mse(w,data.tr),mse(w,data.te)]);}}
+  function draw(){
+    const d=+deg.value; $("#degOut",host).textContent=d;
+    const w=fit(d,data.tr); let pts=[];
+    for(let i=0;i<=160;i++){const x=-1+2*i/160;pts.push(`${X(x).toFixed(1)},${Math.max(-40,Math.min(270,Y(ev(w,x)))).toFixed(1)}`);}
+    plot.innerHTML=`<defs><clipPath id="ofc"><rect x="20" y="8" width="325" height="214"/></clipPath></defs>
+      <line class="ax" x1="20" x2="345" y1="${Y(0)}" y2="${Y(0)}"/><line class="ax" x1="20" x2="20" y1="8" y2="222"/>
+      <text class="lbl" x="24" y="18">y</text><text class="lbl" x="338" y="${Y(0)-5}">x</text>
+      <g clip-path="url(#ofc)"><polyline class="curve" points="${pts.join(" ")}"/></g>
+      ${data.te.map(([x,y])=>`<circle class="pt-test" cx="${X(x)}" cy="${Y(y)}" r="3.6"/>`).join("")}
+      ${data.tr.map(([x,y])=>`<circle class="pt-train" cx="${X(x)}" cy="${Y(y)}" r="4"/>`).join("")}`;
+    const [tr,te]=errs[d]; $("#trErr",host).textContent=tr.toFixed(3); $("#teErr",host).textContent=te.toFixed(3);
+    // error-by-degree chart, log scale 0.001..10
+    const ex=i=>28+i*20, ey=v=>{const l=Math.log10(Math.min(10,Math.max(1e-3,v)));return 10+(1-l)/4*100;};
+    const line=k=>errs.map((e,i)=>`${ex(i)},${ey(e[k]).toFixed(1)}`).join(" ");
+    errSvg.innerHTML=`<line class="ax" x1="28" x2="208" y1="110" y2="110"/>
+      ${[10,1,0.1,0.01,0.001].map(v=>`<text class="lbl" x="0" y="${ey(v)+3}">${v<0.01?"·":v}</text>`).join("")}
+      <line class="marker" x1="${ex(d)}" x2="${ex(d)}" y1="6" y2="110"/>
+      <polyline class="line-train" points="${line(0)}"/><polyline class="line-test" points="${line(1)}"/>
+      <circle class="pt-train" cx="${ex(d)}" cy="${ey(tr)}" r="3.5"/><circle class="pt-test" cx="${ex(d)}" cy="${ey(te)}" r="3.5" style="fill:var(--card)"/>
+      ${errs.map((e,i)=>`<text class="lbl" x="${ex(i)-3}" y="124">${i}</text>`).join("")}`;
+    const best=errs.reduce((b,e,i)=>e[1]<errs[b][1]?i:b,0);
+    let v;
+    if(te<=errs[best][1]*1.6) v=`<strong>About right.</strong> Low error on the training points and on new points. The lowest new-data error here is at degree ${best}.`;
+    else if(d<best) v=`<strong>Too simple (underfitting).</strong> The curve can't follow the wave, so it misses training points and new points alike.`;
+    else v=`<strong>Too complex (overfitting).</strong> Training error keeps shrinking, but the curve wiggles to chase noise and misses the new points.`;
+    $("#ofVerdict",host).innerHTML=v;
+  }
+  host.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{host.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));noise=+b.dataset.n;compute();draw();});
+  deg.oninput=draw; compute(); draw();
+};
+
+/* Week 3: Q-learning maze */
+WIDGETS.qmaze = function(host){
+  const R=3,C=5,N=15,GOAL=14;
+  const walls=[[0,1],[6,7],[13,14],[2,7],[10,11],[3,8],[3,4],[7,12]];
+  const blocked=(a,b)=>walls.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a));
+  const nb=s=>{const r=Math.floor(s/C),c=s%C,o=[];[[r-1,c],[r+1,c],[r,c-1],[r,c+1]].forEach(([rr,cc])=>{if(rr>=0&&rr<R&&cc>=0&&cc<C){const t=rr*C+cc;if(!blocked(s,t))o.push(t);}});return o;};
+  let Q, eps=0, gamma=0.8; const alpha=0.5; let route=null;
+  const reset=()=>{Q=[...Array(N)].map(()=>Array(N).fill(0));eps=0;route=null;};
+  host.innerHTML=`<div class="wg">
+    <p class="wg-intro">Same idea as the lecture's 3×5 maze (my own walls). Start S = cell 0, goal G = cell 14. Each step costs −0.1, reaching G pays +10. Arrows show the best move learned so far; darker cells are more valuable.</p>
+    <div class="ctrls">
+      <button class="btn" data-a="1">Train 1 episode</button>
+      <button class="btn" data-a="100">Train 100</button>
+      <button class="btn primary" data-a="walk">Walk the route</button>
+      <button class="btn" data-a="reset">Reset</button>
+      <label for="qg">γ <output id="qgOut">0.8</output></label><input type="range" id="qg" min="0.1" max="0.95" step="0.05" value="0.8" style="width:120px">
+    </div>
+    <svg class="plot" id="qSvg" viewBox="-6 -6 312 192" role="img" aria-label="Maze with learned Q-values" style="max-width:520px"></svg>
+    <p class="status" id="qStat"></p></div>`;
+  const svg=$("#qSvg",host);
+  function episode(){
+    let s; do{s=Math.floor(Math.random()*N);}while(s===GOAL);
+    for(let k=0;k<300&&s!==GOAL;k++){
+      const ns=nb(s), n=ns[Math.floor(Math.random()*ns.length)];
+      const maxQ = n===GOAL?0:Math.max(...nb(n).map(x=>Q[n][x]));
+      const r = n===GOAL?10:-0.1;
+      Q[s][n] += alpha*(r + gamma*maxQ - Q[s][n]); s=n;
+    }
+    eps++;
+  }
+  const best=s=>{const ns=nb(s);let b=ns[0];ns.forEach(x=>{if(Q[s][x]>Q[s][b])b=x;});return b;};
+  const cx=s=>(s%C)*60+30, cy=s=>Math.floor(s/C)*60+30;
+  function draw(msg){
+    const vals=[...Array(N)].map((_,s)=>s===GOAL?null:Math.max(...nb(s).map(x=>Q[s][x])));
+    const vmax=Math.max(0.01,...vals.filter(v=>v!==null)), vmin=Math.min(0,...vals.filter(v=>v!==null));
+    let h=`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path class="arrowhead" d="M0,0L10,5L0,10z"/></marker></defs>`;
+    for(let s=0;s<N;s++){
+      const x=(s%C)*60,y=Math.floor(s/C)*60, v=vals[s];
+      const op = s===GOAL?0.9 : (eps? Math.max(0,(v-vmin)/(vmax-vmin))*0.75 : 0);
+      h+=`<rect class="cell" x="${x}" y="${y}" width="60" height="60" fill="var(--card)"/><rect x="${x+.5}" y="${y+.5}" width="59" height="59" fill="var(--accent)" opacity="${op.toFixed(2)}"/>`;
+      h+=`<text class="cellnum" x="${x+4}" y="${y+11}">${s}</text>`;
+      if(s!==GOAL && eps){ const b=best(s); const dx=(cx(b)-cx(s))/60, dy=(cy(b)-cy(s))/60;
+        h+=`<line class="arrow" x1="${cx(s)-dx*10}" y1="${cy(s)-dy*10}" x2="${cx(s)+dx*16}" y2="${cy(s)+dy*16}" marker-end="url(#ah)"/>`;
+        h+=`<text class="qv" x="${x+56}" y="${y+56}" text-anchor="end">${v.toFixed(1)}</text>`; }
+    }
+    h+=`<text class="sg" x="30" y="36" text-anchor="middle" ${eps?'dy="-12"':''}>S</text><text class="sg" x="270" y="155" text-anchor="middle" style="fill:var(--accent-ink)">G</text>`;
+    walls.forEach(([a,b])=>{const ra=Math.floor(a/C),ca=a%C,rb=Math.floor(b/C),cb=b%C;
+      if(ra===rb){const x=Math.max(ca,cb)*60;h+=`<line class="wall" x1="${x}" x2="${x}" y1="${ra*60}" y2="${ra*60+60}"/>`;}
+      else{const y=Math.max(ra,rb)*60;h+=`<line class="wall" y1="${y}" y2="${y}" x1="${ca*60}" x2="${ca*60+60}"/>`;}});
+    h+=`<rect x="0" y="0" width="300" height="180" fill="none" stroke="var(--ink)" stroke-width="3"/>`;
+    if(route) h+=`<polyline class="route" points="${route.map(s=>`${cx(s)},${cy(s)}`).join(" ")}"/>`;
+    svg.innerHTML=h;
+    $("#qStat",host).textContent = msg || `Episodes trained: ${eps}`;
+  }
+  function walk(){
+    const path=[0]; let s=0, seen=new Set([0]);
+    for(let k=0;k<20&&s!==GOAL;k++){ s=best(s); if(seen.has(s)){path.push(s);route=path;return draw(`Episodes: ${eps}. Not trained enough yet: the agent goes in circles. Train more.`);} seen.add(s); path.push(s); }
+    route=path;
+    draw(s===GOAL?`Episodes: ${eps}. Route found in ${path.length-1} moves: ${path.join(" → ")}`:`Episodes: ${eps}. Didn't reach the goal. Train more.`);
+  }
+  host.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const a=b.dataset.a;
+    if(a==="reset"){reset();draw();} else if(a==="walk") walk(); else {route=null;for(let i=0;i<+a;i++)episode();draw();}});
+  $("#qg",host).oninput=e=>{gamma=+e.target.value;$("#qgOut",host).textContent=gamma.toFixed(2);reset();draw("γ changed, so the table was reset. Train again.");};
+  reset(); draw("Episodes trained: 0. Press Train to start.");
+};
+
+/* Week 4: explore vs exploit (multi-armed bandit) */
+WIDGETS.bandit = function(host){
+  const cafes=[["Corner Café",3.2],["Noodle Bar",4.4],["Pizza Place",3.8],["Salad Spot",2.6]];
+  host.innerHTML=`<div class="wg">
+    <p class="wg-intro">You eat out 200 nights. Each place has a hidden average rating. With ε-greedy you go to your best-rated place so far, but with chance ε you pick one at random. Try ε = 0, then 0.1, then 1.</p>
+    <div class="ctrls"><label for="eps">ε (explore chance) <output id="epsOut">0.10</output></label><input type="range" id="eps" min="0" max="1" step="0.05" value="0.1">
+      <button class="btn primary" id="runB">Run 200 nights</button></div>
+    <div class="bars" id="bars"></div>
+    <p class="verdict" id="bVerdict"></p></div>`;
+  const epsEl=$("#eps",host);
+  function gauss(){return Math.sqrt(-2*Math.log(Math.random()+1e-12))*Math.cos(2*Math.PI*Math.random())}
+  function run(){
+    const eps=+epsEl.value, est=[0,0,0,0], cnt=[0,0,0,0]; let total=0;
+    for(let t=0;t<200;t++){
+      let a; if(Math.random()<eps) a=Math.floor(Math.random()*4); else { a=0; for(let i=1;i<4;i++) if(est[i]>est[a]) a=i; }
+      const r=Math.min(5,Math.max(1,cafes[a][1]+0.8*gauss())); cnt[a]++; est[a]+=(r-est[a])/cnt[a]; total+=r;
+    }
+    const avg=total/200, mx=Math.max(...cnt);
+    $("#bars",host).innerHTML=cafes.map(([n,m],i)=>`<div class="bar ${i===1?'best':''}"><span>${n}</span><div class="track"><div class="fill" style="width:${(cnt[i]/200*100).toFixed(1)}%"></div></div><span class="meta">${String(cnt[i]).padStart(3," ")} visits · true ${m.toFixed(1)}★</span></div>`).join("");
+    let v=`<strong>Average night: ${avg.toFixed(2)}★</strong> (best possible ≈ 4.4★). `;
+    if(eps===0) v+= cnt[1]===0?"With ε = 0 you never explored, so you got stuck on the first place you liked. Too much exploitation = stagnation.":"With ε = 0 you got lucky this time, but pure exploitation often gets stuck. Run it again.";
+    else if(eps>=0.6) v+="Mostly random: you found the best place but kept wasting nights on worse ones. Too much exploration = chaos.";
+    else v+= mx===cnt[1]?"A good balance: a little exploring found the Noodle Bar, then you mostly went there.":"Some exploring, but the best place didn't win this run. Try again.";
+    $("#bVerdict",host).innerHTML=v;
+  }
+  epsEl.oninput=()=>{$("#epsOut",host).textContent=(+epsEl.value).toFixed(2);};
+  $("#runB",host).onclick=run; run();
+};
+
+/* Week 6: Dispersive Flies Optimisation on a bumpy landscape */
+WIDGETS.dfo = function(host){
+  host.innerHTML=`<div class="wg">
+    <p class="wg-intro">Each dot is a fly (a candidate solution). Lighter ground = lower error; the + marks the true best spot, surrounded by many fake dips (local optima). Press Play. Then try Δ = 0 and watch the swarm settle too early.</p>
+    <div class="ctrls">
+      <button class="btn primary" id="dPlay">Play</button><button class="btn" id="dStep">Step</button><button class="btn" id="dReset">New swarm</button>
+      <label for="dDelta">Δ <output id="dOut">0.01</output></label><input type="range" id="dDelta" min="0" max="4" step="1" value="2" style="width:140px">
+    </div>
+    <div class="split"><canvas class="dfo" id="dCan" width="300" height="300" aria-label="Swarm of flies on an error landscape"></canvas>
+      <div class="stats"><div class="stat"><span>Iteration</span><b id="dIt">0</b></div><div class="stat"><span>Best error found</span><b id="dBest"></b></div>
+        <div class="stat"><span>Flies</span><b>20</b></div><p class="wg-intro" style="margin:0">Error 0 means the fly is exactly on the best spot. Red fly = swarm's best so far.</p></div></div></div>`;
+  const DELTAS=[0,0.001,0.01,0.05,0.2]; let delta=0.01;
+  const can=$("#dCan",host), ctx=can.getContext("2d"), LO=-5, HI=5, NF=20, OX=1.3, OY=-1.7;
+  const fn=(x,y)=>{const a=x-OX,b=y-OY;return 20+a*a-10*Math.cos(2*Math.PI*a)+b*b-10*Math.cos(2*Math.PI*b);};
+  const stops=[[255,229,128],[110,196,160],[40,110,150],[24,36,82]];
+  const col=t=>{t=Math.min(.999,Math.max(0,t))*(stops.length-1);const i=Math.floor(t),f=t-i,a=stops[i],b=stops[i+1];return a.map((v,k)=>Math.round(v+(b[k]-v)*f));};
+  const bg=document.createElement("canvas"); bg.width=bg.height=150; const bx=bg.getContext("2d"), img=bx.createImageData(150,150);
+  for(let j=0;j<150;j++)for(let i=0;i<150;i++){const x=LO+(i+.5)/150*(HI-LO),y=HI-(j+.5)/150*(HI-LO);const c=col(Math.sqrt(fn(x,y)/80));const p=(j*150+i)*4;img.data[p]=c[0];img.data[p+1]=c[1];img.data[p+2]=c[2];img.data[p+3]=255;}
+  bx.putImageData(img,0,0);
+  let X,F,it,timer=null;
+  const rnd=()=>LO+Math.random()*(HI-LO);
+  function init(){X=[...Array(NF)].map(()=>[rnd(),rnd()]);F=X.map(p=>fn(p[0],p[1]));it=0;draw();}
+  function step(){
+    let s=0;F.forEach((v,i)=>{if(v<F[s])s=i;});
+    const NX=X.map(p=>p.slice());
+    for(let i=0;i<NF;i++){ if(i===s) continue;
+      const l=(i-1+NF)%NF, r=(i+1)%NF, n=F[l]<F[r]?l:r;
+      for(let d=0;d<2;d++){
+        if(Math.random()<delta){NX[i][d]=rnd();continue;}
+        let v=X[n][d]+Math.random()*(X[s][d]-X[i][d]);
+        if(v<LO||v>HI) v=rnd(); NX[i][d]=v; } }
+    X=NX;F=X.map(p=>fn(p[0],p[1]));it++;draw();
+  }
+  const px=v=>(v-LO)/(HI-LO)*300, py=v=>(HI-v)/(HI-LO)*300;
+  function draw(){
+    ctx.imageSmoothingEnabled=true; ctx.drawImage(bg,0,0,300,300);
+    ctx.strokeStyle="#fff";ctx.lineWidth=2;const gx=px(OX),gy=py(OY);ctx.beginPath();ctx.moveTo(gx-7,gy);ctx.lineTo(gx+7,gy);ctx.moveTo(gx,gy-7);ctx.lineTo(gx,gy+7);ctx.stroke();
+    let s=0;F.forEach((v,i)=>{if(v<F[s])s=i;});
+    X.forEach((p,i)=>{ctx.beginPath();ctx.arc(px(p[0]),py(p[1]),i===s?5.5:4,0,7);ctx.fillStyle=i===s?"#ff4d6d":"#ffffff";ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle="#111827";ctx.stroke();});
+    $("#dIt",host).textContent=it; $("#dBest",host).textContent=F[s].toFixed(3);
+  }
+  const play=$("#dPlay",host);
+  function stop(){clearInterval(timer);timer=null;play.textContent="Play";}
+  play.onclick=()=>{ if(timer) stop(); else { timer=setInterval(()=>{step(); if(it>=400) stop();},90); play.textContent="Pause"; } };
+  $("#dStep",host).onclick=()=>{stop();step();};
+  $("#dReset",host).onclick=()=>{stop();init();};
+  $("#dDelta",host).oninput=e=>{delta=DELTAS[+e.target.value];$("#dOut",host).textContent=delta;};
+  init();
+  return stop;
+};
+
+/* Week 7: autonomy slider */
+WIDGETS.autonomy = function(host){
+  const L=[
+    ["Suggest","The AI proposes, a person decides and does it.","Shows the coursework deadline with a link to the handbook page it came from.","Sources on screen, so checking takes seconds."],
+    ["Draft","The AI prepares the work, a person edits it and sends it.","Drafts an extension request email for the student to review.","Changes are visible and easy to edit."],
+    ["Act with approval","The AI does it, but only after a person clicks approve.","Submits the extension request once a staff member approves it.","Testing shows it's reliably right, and its permissions are limited."],
+    ["Act alone","The AI acts with nobody checking each time.","Grants extensions automatically.","Strong evidence, monitoring, a recovery plan and a stop switch. Most products never get here."]];
+  host.innerHTML=`<div class="wg">
+    <p class="wg-intro">Example: a university handbook assistant. Slide right to give it more freedom. Most real products live on the left; demos tend to show the far right.</p>
+    <input type="range" id="auto" min="0" max="3" step="1" value="0" aria-label="Autonomy level">
+    <div class="auto-ticks">${L.map((l,i)=>`<span data-i="${i}">${l[0]}</span>`).join("")}</div>
+    <div class="auto-panel" id="aPanel" aria-live="polite"></div></div>`;
+  const el=$("#auto",host);
+  function draw(){const i=+el.value,l=L[i];
+    host.querySelectorAll(".auto-ticks span").forEach(s=>s.classList.toggle("on",+s.dataset.i===i));
+    $("#aPanel",host).innerHTML=`<h4>${l[0]}</h4><p>${l[1]}</p><p><span class="k">Example</span>${l[2]}</p><p><span class="k">Needs first</span>${l[3]}</p>`;}
+  el.oninput=draw; draw();
+};
+
+addEventListener("hashchange",route);
+route();
+</script>
+</body>
+</html>
